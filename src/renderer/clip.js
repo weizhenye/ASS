@@ -12,14 +12,15 @@ export function createRectClip(clip, sw, sh) {
   return `polygon(evenodd, ${polygon})`;
 }
 
-function createPathClip(clip, sw, sh, store) {
+function createPathClip(clip, store) {
   if (!clip.drawing) return '';
+  const { width, height } = store;
   const scale = store.scale / (1 << (clip.scale - 1));
   let d = clip.drawing.instructions.map(({ type, points }) => (
     type + points.map(({ x, y }) => `${x * scale},${y * scale}`).join(',')
   )).join('');
   if (clip.inverse) {
-    d += `M0,0L0,${sh},${sw},${sh},${sw},0,0,0Z`;
+    d += `M0,0L0,${height},${width},${height},${width},0,0,0Z`;
   }
   return `path(evenodd, "${d}")`;
 }
@@ -35,7 +36,7 @@ export function getClipPath(dialogue, store) {
   $clipArea.style.zIndex = dialogue.$div.style.zIndex;
   $clipArea.style.clipPath = clip.dots
     ? createRectClip(clip, width, height)
-    : createPathClip(clip, width, height, store);
+    : createPathClip(clip, store);
   animations.push(...createClipAnimations($clipArea, dialogue, store));
 
   return { $div: $clipArea };
