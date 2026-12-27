@@ -1,6 +1,6 @@
 /* eslint-disable no-param-reassign */
 import { renderer } from './renderer/renderer.js';
-import { batchAnimate, fixFloat, getHigherPrecision } from './utils.js';
+import { batchAnimate, fixFloat } from './utils.js';
 
 export function clear(store) {
   const { box } = store;
@@ -16,7 +16,7 @@ function framing(store, vct) {
   for (let i = actives.length - 1; i >= 0; i -= 1) {
     const dia = actives[i];
     const { end } = dia;
-    if (end < vct) {
+    if (end <= vct) {
       dia.$div.remove();
       actives.splice(i, 1);
     }
@@ -69,10 +69,7 @@ export function createPlay(store) {
   const [requestFrame, cancelFrame] = createFrame(video);
   return function play() {
     const frame = (now, metadata) => {
-      const mediaTime = getHigherPrecision(
-        metadata?.mediaTime || video.currentTime,
-        video.currentTime,
-      );
+      const mediaTime = metadata?.mediaTime ?? video.currentTime;
       framing(store, fixFloat(mediaTime - store.delay));
       store.requestId = requestFrame(frame);
     };
