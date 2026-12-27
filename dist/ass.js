@@ -969,10 +969,6 @@ function fixFloat(n) {
   return Math.round(n * 1e10) / 1e10;
 }
 
-function getHigherPrecision(a, b) {
-  return a.toString().length > b.toString().length ? a : b;
-}
-
 function batchAnimate(dia, action) {
   (dia.animations || []).forEach((animation) => {
     animation[action]();
@@ -1218,14 +1214,15 @@ function createRectClip(clip, sw, sh) {
   return `polygon(evenodd, ${polygon})`;
 }
 
-function createPathClip(clip, sw, sh, store) {
+function createPathClip(clip, store) {
   if (!clip.drawing) return '';
+  const { width, height } = store;
   const scale = store.scale / (1 << (clip.scale - 1));
   let d = clip.drawing.instructions.map(({ type, points }) => (
     type + points.map(({ x, y }) => `${x * scale},${y * scale}`).join(',')
   )).join('');
   if (clip.inverse) {
-    d += `M0,0L0,${sh},${sw},${sh},${sw},0,0,0Z`;
+    d += `M0,0L0,${height},${width},${height},${width},0,0,0Z`;
   }
   return `path(evenodd, "${d}")`;
 }
@@ -1241,7 +1238,7 @@ function getClipPath(dialogue, store) {
   $clipArea.style.zIndex = dialogue.$div.style.zIndex;
   $clipArea.style.clipPath = clip.dots
     ? createRectClip(clip, width, height)
-    : createPathClip(clip, width, height, store);
+    : createPathClip(clip, store);
   animations.push(...createClipAnimations($clipArea, dialogue, store));
 
   return { $div: $clipArea };
@@ -1727,7 +1724,7 @@ function framing(store, vct) {
   for (let i = actives.length - 1; i >= 0; i -= 1) {
     const dia = actives[i];
     const { end } = dia;
-    if (end < vct) {
+    if (end <= vct) {
       dia.$div.remove();
       actives.splice(i, 1);
     }
@@ -1780,10 +1777,7 @@ function createPlay(store) {
   const [requestFrame, cancelFrame] = createFrame(video);
   return function play() {
     const frame = (now, metadata) => {
-      const mediaTime = getHigherPrecision(
-        metadata?.mediaTime || video.currentTime,
-        video.currentTime,
-      );
+      const mediaTime = metadata?.mediaTime ?? video.currentTime;
       framing(store, fixFloat(mediaTime - store.delay));
       store.requestId = requestFrame(frame);
     };
