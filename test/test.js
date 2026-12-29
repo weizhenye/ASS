@@ -6,3 +6,4 @@ import './api/resampling.js';
 import './api/resize.js';
 import './renderer/animation.js';
 import './renderer/clip.js';
+import './renderer/drawing.js';
